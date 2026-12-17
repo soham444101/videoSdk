@@ -7,7 +7,7 @@ Flow
 1. Error handling proper.
 2. State change working with react check.
 3. Pick one feature do end to end.
-  0. Substion based working with reach
+  0. Substion based working with reach --Done
   1. Create all file and folder properly nested and show also.
   2. Retrive whole structure.(both)
   3. Retrive each item.(both)
