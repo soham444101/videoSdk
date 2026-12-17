@@ -1,13 +1,11 @@
-enum nodeTypes {
-    "file",
-    "folder"
-}
+import { DirectoryType } from "../utils/types";
+
 type Node = {
     id: string,
     name: string,
-    type: nodeTypes,
+    type: DirectoryType,
     parentNodeId: string,
-    childNodeId: string
+    childNodeId: [string] | []
 }
 type ErrorResponseData = {
     message: string;
@@ -16,7 +14,7 @@ type ErrorResponseData = {
 };
 type ErrorResponse = {
     success: false;
-    data:ErrorResponseData,
+    data: ErrorResponseData,
 };
 type SuccessData<T> = {
     data: T;
@@ -28,7 +26,7 @@ type SuccessResponse<T> = {
     success: true;
     data: SuccessData<T>,
 };
-
+type idFormat = "cryptoId" | "date"
 type SDKResult<T> = SuccessResponse<T> | ErrorResponse;
 export {
     Node,
@@ -36,5 +34,6 @@ export {
     SuccessResponse,
     ErrorResponse,
     SuccessData,
-    ErrorResponseData
+    ErrorResponseData,
+    idFormat
 }

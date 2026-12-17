@@ -1,52 +1,110 @@
-import { Nodes } from "./Nodes";
+import { SDKResult, SuccessResponse } from "../types";
+import { isNullUndefined, isValideId, isValideString } from "../utils/Validation";
+import { CustomStatusCode, Directories, StatusCode } from "../utils/enums";
+import { ErrorResponse } from "../utils/response/ErrorResponse";
+import { DirectoryType } from "../utils/types";
+import { NodeRepository } from "./NodeRepository";
+import { Config } from "./config"
 
 type cb = () => void;
-let instanceCreated = false;
-let instance: Manager | null = null;
+
+const UNIQUE_FILE_NAME = "MANAGER";
 class Manager {
-    private nodes
-    private subsribers = new Set<cb>();
-    private externalState = {
+    #nodesRepo: NodeRepository | null;
+    #subsribers = new Set<cb>();
+    #externalState = {
         node: ["Hello"]
     };
+    #config: Config | null = null;
+    static instanceCreated = false;
+    static instance: Manager | null = null;
     public isCreated = false;
+
     constructor() {
-        this.nodes = new Nodes();
+        this.#config = new Config()
+        this.#nodesRepo = new NodeRepository(this.#config);
         this.isCreated = true;
     }
-
+    public create(name: string, type: DirectoryType, parentId: string) {
+        console.info(`[${UNIQUE_FILE_NAME}][create] before validation`,{
+            name,
+            type,
+            parentId
+        });
+        const validate = this.#validateCreateParemeter(name, type, parentId, "both");
+        console.warn(`[${UNIQUE_FILE_NAME}][create]validaton result`, validate);
+        if (!validate.success) {
+            return validate;
+        }
+        const res = this.#nodesRepo?.create(name, type, parentId);
+        console.info(`[${UNIQUE_FILE_NAME}] [create] nodeRepo result`, res);
+        if (!res?.success) return res;
+        this.#updateState();
+        this.#notify();
+        return res;
+    }
+    public createRootDirectory(name: string, type: DirectoryType, parentId: string) {
+        const validate = this.#validateCreateParemeter(name, type, parentId, "root");
+        if (!validate.success) {
+            return validate;
+        }
+        const res = this.#nodesRepo?.create(name, type, "root");
+        if (!res?.success) return res;
+        this.#updateState();
+        this.#notify();
+        return res;
+    }
     public subscribe = (cb: cb) => {
-        this.subsribers.add(cb);
-        // this.notify();
+        this.#subsribers.add(cb);
+        // this.#notify();
         return () => {
-            this.subsribers.delete(cb);
+            this.#subsribers.delete(cb);
         }
     }
     public getSnapshot = () => {
-        return this.externalState;
+        return this.#externalState;
     }
-    private notify(): void {
-        for (const fun of this.subsribers) {
+    #notify(): void {
+        for (const fun of this.#subsribers) {
             console.log("Notify happen", fun)
             fun();
         }
     }
-    public testUpdate = () => {
-        this.updateState();
-        this.notify()
-    }
+    #validateCreateParemeter(name: string, type: DirectoryType, parentId: string, validFor: string = "both") {
+        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] validating name start`,!isValideString(name));
 
-    private updateState() {
-        console.log("us called")
-        this.externalState = {
-            ...this.externalState,
-            node: [...this.externalState.node, "World"]
+        if (isNullUndefined(name) || !isValideString(name)) {
+            return new ErrorResponse("Invalide name", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_NAME)
         }
-        console.log("us called", this.externalState)
+        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide name`);
+        if (isNullUndefined(type) || !isValideString(type) || ![Directories.FILE, Directories.FOLDER]?.includes(type)) {
+            return new ErrorResponse("Invalide type", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_DIRECTORY_TYPE)
+        }
+        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide type`);
+        if (!isValideString(parentId) || (validFor === "both" && !isValideId(parentId, this.#config?.idCreateType)) || (validFor === "root" && parentId !== "root")) {
+            return new ErrorResponse("Invalide parent", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_PARENT)
+        }
+        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide parentId`);
+        return {
+            success: true
+        }
+    }
+    #updateState() {
+        // This we handle in time or get data.
+        console.log("us called")
+        this.#externalState = {
+            ...this.#externalState,
+            node: [...this.#externalState.node, "World"]
+        }
+        console.log("us called", this.#externalState)
     }
 
 
 
+    // public testUpdate = () => {
+    //     this.#updateState();
+    //     this.#notify()
+    // }
     // create(//name , // type, //parentId(if / then root folder we have to manger), )
     // create(name,type,parentId){
     // Validate all fields
@@ -55,22 +113,18 @@ class Manager {
 
 
     // }
-    // 
-    // reload(){
-
-    // }
 
 
 
 }
 function CreateManager() {
-    console.log("instanceCreated", instanceCreated)
-    if (!instanceCreated) {
-        instance = new Manager();
-        instanceCreated = true;
-        return instance;
+    console.log("instanceCreated", Manager.instanceCreated)
+    if (!Manager.instanceCreated) {
+        Manager.instance = new Manager();
+        Manager.instanceCreated = true;
+        // return ;
     }
-    return instance;
+    return Manager.instance;
 }
 
 export { CreateManager }

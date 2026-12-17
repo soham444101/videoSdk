@@ -4,19 +4,27 @@ enum StatusCode {
     BAD_REQUEST = 400,
     FORBIDDEN = 403,
     NOT_FOUND = 404,
+    CONFLICT = 409,
     INTERNAL_ERROR = 500,
 }
 enum CustomStatusCode {
-    // INVALID_NAME = "INVALID_NAME",
-    // INVALID_NODE_TYPE = "INVALID_NODE_TYPE",
-    // INVALID_PARENT = "INVALID_PARENT",
+    INVALID_NAME = "INVALID_NAME",
+    INVALID_DIRECTORY_TYPE = "INVALID_DIRECTORY_TYPE",
+    INVALID_PARENT = "INVALID_PARENT",
+    ROOT_ALREADY_EXISTS = "ROOT_ALREADY_EXISTS",
+    NODE_NOT_FOUND = "NODE_NOT_FOUND",
+
     // INVALID_MOVE = "INVALID_MOVE",
-    // NODE_NOT_FOUND = "NODE_NOT_FOUND",
     // DUPLICATE_NAME = "DUPLICATE_NAME",
     // ROOT_OPERATION_NOT_ALLOWED = "ROOT_OPERATION_NOT_ALLOWED",
     // INTERNAL_ERROR = "INTERNAL_ERROR",
 }
+enum Directories {
+    FILE = "file",
+    FOLDER = "folder",
+}
 export {
-    CustomStatusCode, 
-    StatusCode
+    CustomStatusCode,
+    StatusCode,
+    Directories
 }

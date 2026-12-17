@@ -4,7 +4,7 @@ class ErrorResponse {
     success: boolean | null
     data: ErrorResponseData | null
     constructor(message: string, status: number, status_code: string) {
-        this.success = true,
+        this.success = false,
             this.data = {
                 status: status,
                 message: message,

@@ -83,3 +83,28 @@ SDK initialization and proper error handling, followed by the subscription mecha
 ## Open Decisions
 
 Detailed error codes, snapshot implementation, history limits and advanced indexing remain to be decided during implementation.
+
+
+
+Create file and folder 
+1. Logic part in sdk
+  In manager we are getting 
+  1. Using createRootDirectory.--Only one root file for now.
+  2. Using creat with name , type , parentId;
+  3. Validate name not null,undefiende, string type, not empty string
+  4. Type file or folder only , validate this.
+  5. parentId if "root" or parent id, validate this also. uuid using patten test also, --done
+  check cryptoid exist or not if not we are using data time okay.--done
+  6. call the node create function with name , type and parentId
+
+  Node 
+  1. We have the create function parameter : name , type , parentId
+  2. validation 1. if parentId == "root" check already root id present or not if present send error with code also.
+  3. validation 2: find that parentId in the map if not send the invalide parentId
+  4. create the uuid or data , childNode empty array
+  5. create a node and store in map
+  return in proper response structure.
+ check this working or not.
+2. React intregration part.
+
+3. Test
