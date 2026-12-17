@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run sdk:typecheck && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "sdk:dev": "tsx watch fileManagerSDK/index.ts",
