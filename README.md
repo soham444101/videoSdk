@@ -49,7 +49,7 @@ React reads updated snapshots
 
 Manual testing was performed through the React application. Screenshots are available here:
 
-[View manual testing screenshots]: (https://drive.google.com/drive/folders/1-szA7O9sfhPHUlMl-RozqFc_EUBBFOjl?usp=drive_link)
+[View manual testing screenshots](https://drive.google.com/drive/folders/1-szA7O9sfhPHUlMl-RozqFc_EUBBFOjl?usp=drive_link)
 
 Automated tests have not been added yet.
 
