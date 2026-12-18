@@ -106,5 +106,59 @@ Create file and folder
   return in proper response structure.
  check this working or not.
 2. React intregration part.
+ 1. React we create context and wrap app , only thing is this share the manager with child.
+ 2. Layout define
+  header
+  search bar
+  filter in bubble for
+  create root folder or folder list
+  each enitity file/folder we represent in one reuse component
+  level wise we rerender 
 
+Enity of reuses component for in tree have option like add button in folder with three dot we have edit , move , delete.
+
+
+one model structure to create , delete , move , rename.
+
+ 
 3. Test
+
+
+# IMP : We are using immutabke frozeen data store each time create new one on update.## Retrivel or all item 
+Here we not need this expalin
+## Retrivel of single item.
+We are using one rootnode subscriber and other subscriber on each nodeId we have
+in Node tree so this change not re-render all only the change one that we wants.
+In TreeNode(enity that render tree structure)
+
+
+
+
+
+
+
+
+
+
+## Rename:
+1. We call the rename function from manager passing id & new name.
+2. We verify new name is valide,id also
+3. send to noderepo to rename.
+4. noderepo rename function we get id and name
+5. find id in map id not exist then we error.
+6. now we know map exit this id and name is valide
+7. change name and remain other frozen.
+
+## Move to
+1. Frontend send changeID , changeToId to moveDirectory manager fuctntion.
+2. Manager validate both id are string or valude ids.
+3. Send to nodeRepo function moveDirectory(same parameters);
+4. nodeRepo moveDirectory
+5. store in variable and validate each one it exit or not 
+6. check changeToNode is folder not file.
+7. check isValidMove function pass same.
+8. check to parent from chaneToId node 
+9. if where id == changeID is invalide
+10. If we reach to where parentId is "" we stop its valide one.
+11. If this is invalide send proper error .
+12. Send successful resp.

@@ -1,11 +1,16 @@
 import { DirectoryType } from "../utils/types";
 
+type childNodes = {
+    id: string,
+    sortOrder: number
+}
 type Node = {
     id: string,
     name: string,
     type: DirectoryType,
     parentNodeId: string,
-    childNodeId: [string] | []
+    maxSortNo: number,
+    childNodes: childNodes[]
 }
 type ErrorResponseData = {
     message: string;
@@ -35,5 +40,6 @@ export {
     ErrorResponse,
     SuccessData,
     ErrorResponseData,
-    idFormat
+    idFormat,
+    childNodes
 }

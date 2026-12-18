@@ -26,7 +26,7 @@ class Manager {
         this.isCreated = true;
     }
     public create(name: string, type: DirectoryType, parentId: string) {
-        console.info(`[${UNIQUE_FILE_NAME}][create] before validation`,{
+        console.info(`[${UNIQUE_FILE_NAME}][create] before validation`, {
             name,
             type,
             parentId
@@ -61,8 +61,30 @@ class Manager {
             this.#subsribers.delete(cb);
         }
     }
-    public getSnapshot = () => {
-        return this.#externalState;
+    public getRootId = () => {
+        // console.log("getRootId called", this.#nodesRepo?.rootNodeId)
+        return this.#nodesRepo?.rootNodeId;
+    }
+    public getParticularNode = (id: string) => {
+        return this.#nodesRepo?.mapIdToNode?.get(id);
+    }
+    public reName = (id: string, name: string) => {
+        if (isNullUndefined(name) || !isValideString(name)) {
+            return new ErrorResponse("Invalide name", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_NAME)
+        }
+        if (!isValideString(id) || !isValideId(id, this.#config?.idCreateType)) {
+            return new ErrorResponse("Invalide Id", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_ID)
+        }
+        const res = this.#nodesRepo?.reName(id, name);
+        console.info(`[${UNIQUE_FILE_NAME}] [create] nodeRepo result`, res);
+        if (!res?.success) return res;
+        this.#updateState();
+        this.#notify();
+    }
+    public moveDirectory(changId: string, changeToId: string) {
+        if (!isValideString(changId) || !isValideId(changeToId, this.#config?.idCreateType)) {
+            return new ErrorResponse("", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_ID)
+        }
     }
     #notify(): void {
         for (const fun of this.#subsribers) {
@@ -71,7 +93,7 @@ class Manager {
         }
     }
     #validateCreateParemeter(name: string, type: DirectoryType, parentId: string, validFor: string = "both") {
-        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] validating name start`,!isValideString(name));
+        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] validating name start`, !isValideString(name));
 
         if (isNullUndefined(name) || !isValideString(name)) {
             return new ErrorResponse("Invalide name", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_NAME)

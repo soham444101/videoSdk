@@ -13,7 +13,7 @@ function valideCryptoUUID(value: string) {
     return CryptoUUIDRegex.test(value);
 }
 function isValideId(value: string, validOn: idFormat = "date") {
-    if (value === "root") return true;
+   
     if (validOn === "cryptoId") {
         return valideCryptoUUID(value);
     }
