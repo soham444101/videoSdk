@@ -1,14 +1,14 @@
 import { useSyncExternalStore } from "react";
 import { CreateManager } from "../../fileManagerSDK";
+import { useWrapperData } from "../context/Wrapper";
 
-const manager = CreateManager();
 function useSdkManager() {
-    console.log("Manager created", manager)
-    if (!manager.isCreated) return { initFail: false, message: "Fail to create manager" }
-    const { node } = useSyncExternalStore(manager.subscribe, manager.getSnapshot);
-    console.log("Nodes", node)
+    const { manager } = useWrapperData()
+    // console.log("Manager created", manager.getRootId)
+    const rootId = useSyncExternalStore(manager.subscribe, manager.getRootId);
+
     return {
-        node,
+        rootId,
         manager,
     }
 }

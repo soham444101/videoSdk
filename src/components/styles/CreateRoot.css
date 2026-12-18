@@ -1,0 +1,60 @@
+.createRootForm {
+    display: grid;
+    gap: 12px;
+    min-width: min(360px, 75vw);
+}
+
+.createRootForm h2,
+.createRootForm p {
+    margin: 0;
+}
+
+.createRootForm h2 {
+    color: #0f172a;
+    font-size: 21px;
+}
+
+.createRootForm p {
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.createRootForm label {
+    margin-bottom: -7px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.createRootForm input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.createRootForm [role="alert"] {
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+.createRootForm-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.createRootForm-cancel {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+}
+
+.createRootForm-cancel:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+

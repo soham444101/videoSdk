@@ -1,0 +1,187 @@
+.directoryTree {
+    position: relative;
+    min-width: 0;
+}
+
+.directoryTreeRow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #fff;
+    color: #1e293b;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+
+.directoryTreeIcon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.directoryTreeFolderIcon {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.directoryTreeFileIcon {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.directoryTreeName {
+    overflow: hidden;
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.directoryTreeActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.directoryTreeActions button {
+    padding: 5px 8px;
+    border: 1px solid #dbe3ee;
+    border-radius: 6px;
+    background: #fff;
+    color: #475569;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+}
+
+.directoryTreeActions button:hover:not(:disabled) {
+    border-color: #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.directoryTreeActions button:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+.directoryTreeChildren {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    margin: 8px 0 8px 20px;
+    padding-left: 18px;
+}
+
+.directoryTreeChildren::before {
+    position: absolute;
+    top: 30px;
+    bottom: 30px;
+    left: 0;
+    border-left: 1px solid #cbd5e1;
+    content: "";
+}
+
+.directoryTreeChildren > .directoryTree > .directoryTreeRow::before {
+    position: absolute;
+    top: 50%;
+    left: -19px;
+    width: 18px;
+    border-top: 1px solid #cbd5e1;
+    content: "";
+}
+
+.directoryTreeChildren > .directoryTree:last-child::after {
+    position: absolute;
+    z-index: 1;
+    top: 30px;
+    bottom: 0;
+    left: -18px;
+    width: 1px;
+    background: #fff;
+    content: "";
+}
+
+.directoryTreeForm {
+    display: grid;
+    gap: 12px;
+    min-width: min(340px, 75vw);
+}
+
+.directoryTreeFormActions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.directoryTreeCancel {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+}
+
+.directoryTreeCancel:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.directoryTreeForm h2 {
+    margin: 0 0 4px;
+    color: #0f172a;
+    font-size: 20px;
+}
+
+.directoryTreeForm label {
+    margin-bottom: -8px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.directoryTreeForm input,
+.directoryTreeForm select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #fff;
+    color: #0f172a;
+    font: inherit;
+}
+
+.directoryTreeForm input:focus,
+.directoryTreeForm select:focus {
+    border-color: #3b82f6;
+    outline: 3px solid rgb(59 130 246 / 15%);
+}
+
+.directoryTreeError {
+    margin: 0;
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .directoryTreeRow {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .directoryTreeActions {
+        width: 100%;
+        padding-left: 38px;
+    }
+}
+
+
+
