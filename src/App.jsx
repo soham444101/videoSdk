@@ -19,11 +19,13 @@
         // console.log("Rename of folder done", r);
         // let c = manager.reName(child?.data?.data?.id, "newFileName")
         // console.log("Rename of file done", c);
-        let r = manager.create("Nested folder", "folder", root?.data?.data?.id);
-        console.log("Create nested  folder", r);
-        let c = manager.moveDirectory(child?.data?.data?.id, r?.data?.data?.id);
-        console.log("File moved of file done", c);
-        console.log("Is move succ", manager.getAllNodes())
+        // let r1 = manager.create("Nested folder1", "folder", root?.data?.data?.id);
+        // let r2 = manager.create("Nested folder2", "folder", r1?.data?.data?.id);
+        // console.log("Create nested r1  folder", r1);
+        // console.log("Create nested r2 folder", r2);
+        // let c = manager.moveDirectory(r1?.data?.data?.id, r2?.data?.data?.id);
+        // console.log("File moved of file done", c);
+        // console.log("Is move succ", manager.getAllNodes())
       }
     }, [])
     console.log("rootId", rootId)
