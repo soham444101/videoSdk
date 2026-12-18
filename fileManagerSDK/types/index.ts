@@ -10,7 +10,7 @@ type Node = {
     type: DirectoryType,
     parentNodeId: string,
     maxSortNo: number,
-    childNodes: childNodes[]
+    childNodes: readonly childNodes[]
 }
 type ErrorResponseData = {
     message: string;

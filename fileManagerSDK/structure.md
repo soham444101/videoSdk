@@ -149,7 +149,9 @@ In TreeNode(enity that render tree structure)
 6. now we know map exit this id and name is valide
 7. change name and remain other frozen.
 
-## Move to
+## Move to 
+Remain:
+//  Need to validate that name based while move in changToNode.(valideMoveDirectory)
 1. Frontend send changeID , changeToId to moveDirectory manager fuctntion.
 2. Manager validate both id are string or valude ids.
 3. Send to nodeRepo function moveDirectory(same parameters);

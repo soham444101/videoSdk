@@ -68,6 +68,9 @@ class Manager {
     public getParticularNode = (id: string) => {
         return this.#nodesRepo?.mapIdToNode?.get(id);
     }
+    public getAllNodes = () => {
+        return new Map(this.#nodesRepo?.mapIdToNode)
+    }
     public reName = (id: string, name: string) => {
         if (isNullUndefined(name) || !isValideString(name)) {
             return new ErrorResponse("Invalide name", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_NAME)
@@ -83,8 +86,17 @@ class Manager {
     }
     public moveDirectory(changId: string, changeToId: string) {
         if (!isValideString(changId) || !isValideId(changeToId, this.#config?.idCreateType)) {
-            return new ErrorResponse("", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_ID)
+            return new ErrorResponse(`Invalide Id ${changId}`, StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_MOVE_ID)
         }
+        if (!isValideString(changeToId) || !isValideId(changeToId, this.#config?.idCreateType)) {
+            return new ErrorResponse(`Invalide Id ${changeToId}`, StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_MOVETO_ID)
+        }
+        const res = this.#nodesRepo?.moveDirectory(changId, changeToId);
+        if (!res?.success) {
+            return res;
+        }
+        this.#notify();
+        return res;
     }
     #notify(): void {
         for (const fun of this.#subsribers) {
