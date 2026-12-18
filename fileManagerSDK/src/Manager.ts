@@ -71,6 +71,9 @@ class Manager {
     public getAllNodes = () => {
         return new Map(this.#nodesRepo?.mapIdToNode)
     }
+    public getAllFolders = () => {
+        return new Map(this.#nodesRepo?.mapOfIdOfFolders);
+    }
     public reName = (id: string, name: string) => {
         if (isNullUndefined(name) || !isValideString(name)) {
             return new ErrorResponse("Invalide name", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_NAME)
@@ -83,6 +86,7 @@ class Manager {
         if (!res?.success) return res;
         this.#updateState();
         this.#notify();
+        return res;
     }
     public moveDirectory(changId: string, changeToId: string) {
         if (!isValideString(changId) || !isValideId(changeToId, this.#config?.idCreateType)) {

@@ -9,6 +9,7 @@ const UNIQUE_FILE_NAME = "NODEREPO"
 export class NodeRepository {
     // Future when presite storage we manupulate this value
     readonly mapIdToNode: Map<string, Node> = new Map();
+    readonly mapOfIdOfFolders: Map<string, string> = new Map();
     public rootNodeId: null | string = null;
     #config: Config | null = null;
 
@@ -56,6 +57,11 @@ export class NodeRepository {
             const { id, node } = this.#createAndSetNode(name, type, "");
             console.info(`[${UNIQUE_FILE_NAME}] [create]  after creat node`, this.mapIdToNode?.get(id));
             this.rootNodeId = id;
+            if (node?.type === "folder") {
+                this.mapOfIdOfFolders?.set(node?.id,
+                    node?.name
+                );
+            }
             return new SuccessResponse(
                 this.mapIdToNode?.get(id),
                 `SuccessFuly created ${type}`,
@@ -69,6 +75,11 @@ export class NodeRepository {
         const { id, node } = this.#createAndSetNode(name, type, parentId);
         // this.mapIdToNode.set(id, node);
         console.info(`[${UNIQUE_FILE_NAME}] [create]  after creat node`, this.mapIdToNode.get(id));
+        if (node?.type === "folder") {
+            this.mapOfIdOfFolders?.set(node?.id,
+                node?.name
+            );
+        }
         return new SuccessResponse(
             this.mapIdToNode?.get(id),
             `SuccessFuly created ${type}`,
@@ -118,6 +129,11 @@ export class NodeRepository {
             ...node,
             name: name
         }))
+        if (node?.type === "folder") {
+            this.mapOfIdOfFolders?.set(node?.id,
+                name
+            );
+        }
         return new SuccessResponse([], `Successfuly rename to ${name}`, StatusCode.OK)
     }
 

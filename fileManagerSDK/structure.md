@@ -168,13 +168,10 @@ Remain:
 
 ## Ui of create -root folder ,file, move --file to folder(not root one),rename-- all, Folder collap open
 
-1. Create Root node 
-
-
-
+1. Create Root node --Done
 2. TreeNode load all data properly.
 
-3. Create file option only on folder.(handle error properly).
+3. Create file option only on folder.(handle error properly).--Done
 
 4. Move file option to anothe folder.
 
@@ -182,3 +179,22 @@ Remain:
 
 6. Collap and expand folder(can skip)
 
+
+
+1. Delete implementation
+2. Ui delete implementation
+3. Undo redo logic.
+4. Ui Implemntation.
+5. Docs and deploy
+ Ui changes.--Done
+(With search and implentation logic)
+
+6. Search logic and implementation
+
+1. Delete Implmentation
+ When user click on delete expose to sdk manger function
+ When user 
+
+Issues:
+No same name file folder in one okay.
+Move time only acendent fil

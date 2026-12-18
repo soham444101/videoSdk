@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import "./styles/Modal.css"
 
-function Modal({ isOpen, onClose, children }) {
+function Modal({ isOpen, onClose, children, showCancel = true }) {
     const dialogRef = useRef(null);
 
     useEffect(() => {
@@ -16,9 +16,7 @@ function Modal({ isOpen, onClose, children }) {
     return (
         <dialog ref={dialogRef} className="dialog">
             {children}
-            <button onClick={onClose}>
-                Cancel
-            </button>
+            {showCancel && <button type="button" onClick={onClose}>Cancel</button>}
         </dialog >
     )
 }

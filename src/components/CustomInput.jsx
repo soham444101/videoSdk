@@ -2,7 +2,7 @@ import { useState } from "react";
 
 
 
-function CustomInput({ value ,setValue,placeholder = "Enter", type = "text", disabled = false }) {
+function CustomInput({ value ,setValue,placeholder = "Enter", type = "text", disabled = false, id }) {
     return (
         <input
             placeholder={placeholder}
@@ -12,6 +12,7 @@ function CustomInput({ value ,setValue,placeholder = "Enter", type = "text", dis
             required
             autoFocus
             disabled={disabled}
+            id={id}
         />
 
     )
