@@ -164,3 +164,21 @@ Remain:
 10. If we reach to where parentId is "" we stop its valide one.
 11. If this is invalide send proper error .
 12. Send successful resp.
+
+
+## Ui of create -root folder ,file, move --file to folder(not root one),rename-- all, Folder collap open
+
+1. Create Root node 
+
+
+
+2. TreeNode load all data properly.
+
+3. Create file option only on folder.(handle error properly).
+
+4. Move file option to anothe folder.
+
+5. Rename to all
+
+6. Collap and expand folder(can skip)
+
