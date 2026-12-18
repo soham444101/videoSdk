@@ -53,17 +53,17 @@ Manual testing was performed through the React application. Screenshots are avai
 
 Automated tests have not been added yet.
 
-## Remaining Work
+## Current Limitations
 
-- Implement file and folder search.
-- Add automated tests for SDK operations, undo/redo, and React updates.
-- Test additional edge cases, including invalid operations and deeply nested folders.
-### Optional Bonus Features
+- Automated tests have not been added.
+- Search and filtering are not implemented.
+- Duplicate file or folder names are allowed within the same folder.
+- The root folder cannot be moved or deleted.
 
-- Add atomic transactions for grouping multiple operations into one undoable action.
-- Add multi-selection and bulk delete.
 ## Development Challenges
 
 - Windows Application Control blocked Vite’s native dependencies.
 - Resolving local runtime and deployment issues took extra time.
 - I prioritized the core SDK and React integration over optional features.
+
+
