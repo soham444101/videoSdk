@@ -7,6 +7,7 @@ import { NodeRepository } from "./NodeRepository";
 import { Config } from "./config"
 
 type cb = () => void;
+const EMPTY_UNDO_REDO_STATES = Object.freeze({ canUndo: false, canRedo: false });
 
 const UNIQUE_FILE_NAME = "MANAGER";
 class Manager {
@@ -26,18 +27,14 @@ class Manager {
         this.isCreated = true;
     }
     public create(name: string, type: DirectoryType, parentId: string) {
-        console.info(`[${UNIQUE_FILE_NAME}][create] before validation`, {
-            name,
-            type,
-            parentId
-        });
+        // console.info(`[${UNIQUE_FILE_NAME}][create] before validation`, { name, type, parentId });
         const validate = this.#validateCreateParemeter(name, type, parentId, "both");
-        console.warn(`[${UNIQUE_FILE_NAME}][create]validaton result`, validate);
+        // console.warn(`[${UNIQUE_FILE_NAME}][create]validaton result`, validate);
         if (!validate.success) {
             return validate;
         }
         const res = this.#nodesRepo?.create(name, type, parentId);
-        console.info(`[${UNIQUE_FILE_NAME}] [create] nodeRepo result`, res);
+        // console.info(`[${UNIQUE_FILE_NAME}] [create] nodeRepo result`, res);
         if (!res?.success) return res;
         this.#updateState();
         this.#notify();
@@ -74,6 +71,19 @@ class Manager {
     public getAllFolders = () => {
         return new Map(this.#nodesRepo?.mapOfIdOfFolders);
     }
+    public getUndoRedoStates = () => this.#nodesRepo?.getUndoRedoStates() ?? EMPTY_UNDO_REDO_STATES;
+    public undo = () => {
+        const result = this.#nodesRepo?.undo();
+        if (!result?.success) return result;
+        this.#notify();
+        return result;
+    }
+    public redo = () => {
+        const result = this.#nodesRepo?.redo();
+        if (!result?.success) return result;
+        this.#notify();
+        return result;
+    }
     public reName = (id: string, name: string) => {
         if (isNullUndefined(name) || !isValideString(name)) {
             return new ErrorResponse("Invalide name", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_NAME)
@@ -82,7 +92,7 @@ class Manager {
             return new ErrorResponse("Invalide Id", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_ID)
         }
         const res = this.#nodesRepo?.reName(id, name);
-        console.info(`[${UNIQUE_FILE_NAME}] [create] nodeRepo result`, res);
+        // console.info(`[${UNIQUE_FILE_NAME}] [create] nodeRepo result`, res);
         if (!res?.success) return res;
         this.#updateState();
         this.#notify();
@@ -102,39 +112,48 @@ class Manager {
         this.#notify();
         return res;
     }
+    public deleteDirectory = (id: string) => {
+        if (!isValideString(id) || !isValideId(id, this.#config?.idCreateType)) {
+            return new ErrorResponse("Invalid ID", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_ID);
+        }
+        const res = this.#nodesRepo?.deleteDirectory(id);
+        if (!res?.success) return res;
+        this.#notify();
+        return res;
+    }
     #notify(): void {
         for (const fun of this.#subsribers) {
-            console.log("Notify happen", fun)
+            // console.log("Notify happen", fun)
             fun();
         }
     }
     #validateCreateParemeter(name: string, type: DirectoryType, parentId: string, validFor: string = "both") {
-        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] validating name start`, !isValideString(name));
+        // console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] validating name start`, !isValideString(name));
 
         if (isNullUndefined(name) || !isValideString(name)) {
             return new ErrorResponse("Invalide name", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_NAME)
         }
-        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide name`);
+        // console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide name`);
         if (isNullUndefined(type) || !isValideString(type) || ![Directories.FILE, Directories.FOLDER]?.includes(type)) {
             return new ErrorResponse("Invalide type", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_DIRECTORY_TYPE)
         }
-        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide type`);
+        // console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide type`);
         if (!isValideString(parentId) || (validFor === "both" && !isValideId(parentId, this.#config?.idCreateType)) || (validFor === "root" && parentId !== "root")) {
             return new ErrorResponse("Invalide parent", StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_PARENT)
         }
-        console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide parentId`);
+        // console.info(`[${UNIQUE_FILE_NAME}][validateCreateParemeter] valide parentId`);
         return {
             success: true
         }
     }
     #updateState() {
         // This we handle in time or get data.
-        console.log("us called")
+        // console.log("us called")
         this.#externalState = {
             ...this.#externalState,
             node: [...this.#externalState.node, "World"]
         }
-        console.log("us called", this.#externalState)
+        // console.log("us called", this.#externalState)
     }
 
 
@@ -156,7 +175,7 @@ class Manager {
 
 }
 function CreateManager() {
-    console.log("instanceCreated", Manager.instanceCreated)
+    // console.log("instanceCreated", Manager.instanceCreated)
     if (!Manager.instanceCreated) {
         Manager.instance = new Manager();
         Manager.instanceCreated = true;

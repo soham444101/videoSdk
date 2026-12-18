@@ -14,25 +14,25 @@ const TreeNode = ({ nodeId, level }) => {
     if (!node) return null;
 
     return (
-        <div className="tree-node" style={{ "--tree-level": level }}>
-            <div className={`tree-node__row${level ? " tree-node__row--nested" : ""}`}>
-                <span className={`tree-node__icon tree-node__icon--${node.type}`} aria-hidden="true">
-                    {node.type === "folder" ? "▰" : "▤"}
+        <div className="directoryTree" style={{ "--tree-level": level }}>
+            <div className={`directoryTreeRow${level ? " directoryTreeRowNested" : ""}`}>
+                <span className={`directoryTreeIcon directoryTreeIcon--${node.type}`} aria-hidden="true">
+                    {node.type === "folder" ? "?" : "?"}
                 </span>
-                <span className="tree-node__name">{node.name}</span>
-                <div className="tree-node__actions" aria-label={`${node.name} actions`}>
+                <span className="directoryTreeName">{node.name}</span>
+                <div className="directoryTreeActions" aria-label={`${node.name} actions`}>
                     {node.type === "folder" && (
                         <CreateDirectory parentId={nodeId} parentName={node.name} />
                     )}
                     <RenameDirectory nodeId={nodeId} currentName={node.name} />
                     {!isRoot && <>
                         <MoveDirectory nodeId={nodeId} currentName={node.name} />
-                        <button type="button" disabled title="Delete is not available yet">Delete</button>
+                        <button type="button" onClick={() => manager.deleteDirectory(nodeId)}>Delete</button>
                     </>}
                 </div>
             </div>
             {node.type === "folder" && nodeChildren.length > 0 && (
-                <div className="tree-node__children">
+                <div className="directoryTreeChildren">
                     {nodeChildren.map((child) => (
                         <TreeNode key={child.id} nodeId={child.id} level={level + 1} />
                     ))}
@@ -43,3 +43,5 @@ const TreeNode = ({ nodeId, level }) => {
 };
 
 export { TreeNode };
+
+

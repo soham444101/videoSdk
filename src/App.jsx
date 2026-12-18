@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { useSdkManager } from "./hooks/useSdkManager";
 import { useWrapperData } from "./context/Wrapper";
 import { CreateManager } from "../fileManagerSDK";
@@ -8,6 +8,7 @@ import { CreateRoot } from "./components/CreateRoot";
 function App() {
   // const [flag, setFlag] = useState(false)
   const { rootId, manager } = useSdkManager();
+  const { canUndo, canRedo } = useSyncExternalStore(manager.subscribe, manager.getUndoRedoStates);
   // useEffect(() => {
   //   let root = manager.createRootDirectory("folder", "folder", "root");
   //   console.log("Root", root)
@@ -51,6 +52,10 @@ function App() {
       <>
         <div>
           <h1>Directory Manager</h1>
+          <header aria-label="History controls">
+            <button type="button" onClick={manager.undo} disabled={!canUndo}>Undo</button>
+            <button type="button" onClick={manager.redo} disabled={!canRedo}>Redo</button>
+          </header>
           {/* Header caintain heading and undo redo */}
           {/* Search bar component*/}
           {/* filter component */}

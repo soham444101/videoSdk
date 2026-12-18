@@ -11,7 +11,7 @@ function CreateRoot() {
     const [value, setValue] = useState("");
     const [error, setError] = useState("");
 
-    function creatRooTDirectory() {
+    function createRootDirectory() {
         const name = value.trim();
         if (!name) {
             setError("Enter a name for the root folder.");
@@ -29,9 +29,9 @@ function CreateRoot() {
         setIsOpen(false);
     }
 
-    function Child() {
+    function RootFolderForm() {
         return (
-            <form className="rootChild" onSubmit={(event) => { event.preventDefault(); creatRooTDirectory(); }}>
+            <form className="createRootForm" onSubmit={(event) => { event.preventDefault(); createRootDirectory(); }}>
                 <h2>Create your root folder</h2>
                 <p>Choose a name for the folder that will contain your files.</p>
                 <label htmlFor="root-folder-name">Folder name</label>
@@ -42,8 +42,8 @@ function CreateRoot() {
                     placeholder="Enter folder name"
                 />
                 {error && <p role="alert">{error}</p>}
-                <div className="rootChild__actions">
-                    <CustomButton type="button" className="rootChild__cancel" onClick={() => setIsOpen(false)}>Cancel</CustomButton>
+                <div className="createRootForm-actions">
+                    <CustomButton type="button" className="createRootForm-cancel" onClick={() => setIsOpen(false)}>Cancel</CustomButton>
                     <CustomButton type="submit" disabled={!value.trim()}>Create folder</CustomButton>
                 </div>
             </form>
@@ -56,10 +56,11 @@ function CreateRoot() {
             <p>Create a root folder to start organizing your files.</p>
             <CustomButton onClick={() => { setError(""); setIsOpen(true); }}>Create root folder</CustomButton>
             <Modal onClose={() => setIsOpen(false)} isOpen={isOpen} showCancel={false}>
-                <Child />
+                <RootFolderForm />
             </Modal>
         </section>
     );
 }
 
 export { CreateRoot };
+

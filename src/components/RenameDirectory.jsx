@@ -37,7 +37,7 @@ function RenameDirectory({ nodeId, currentName }) {
         <>
             <button type="button" onClick={() => { setError(""); setIsOpen(true); }}>Rename</button>
             <Modal onClose={() => setIsOpen(false)} isOpen={isOpen} showCancel={false}>
-                <form className="tree-node__form" onSubmit={renameDirectory}>
+                <form className="directoryTreeForm" onSubmit={renameDirectory}>
                     <h2>Rename {currentName}</h2>
                     <label htmlFor={`rename-item-${nodeId}`}>New name</label>
                     <CustomInput
@@ -46,9 +46,9 @@ function RenameDirectory({ nodeId, currentName }) {
                         setValue={(nextValue) => { setValue(nextValue); setError(""); }}
                         placeholder="Enter a new name"
                     />
-                    {error && <p className="tree-node__error" role="alert">{error}</p>}
-                    <div className="tree-node__form-actions">
-                        <CustomButton type="button" className="tree-node__cancel" onClick={() => setIsOpen(false)}>Cancel</CustomButton>
+                    {error && <p className="directoryTreeError" role="alert">{error}</p>}
+                    <div className="directoryTreeFormActions">
+                        <CustomButton type="button" className="directoryTreeCancel" onClick={() => setIsOpen(false)}>Cancel</CustomButton>
                         <CustomButton type="submit" disabled={!value.trim() || value.trim() === currentName}>Save</CustomButton>
                     </div>
                 </form>
@@ -58,3 +58,5 @@ function RenameDirectory({ nodeId, currentName }) {
 }
 
 export { RenameDirectory };
+
+

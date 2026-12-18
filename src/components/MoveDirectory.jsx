@@ -41,15 +41,15 @@ function MoveDirectory({ nodeId, currentName }) {
         <>
             <button type="button" onClick={loadFolders}>Move</button>
             <Modal onClose={() => setIsOpen(false)} isOpen={isOpen} showCancel={false}>
-                <form className="tree-node__form" onSubmit={moveDirectory}>
+                <form className="directoryTreeForm" onSubmit={moveDirectory}>
                     <h2>Move {currentName}</h2>
-                    <p className="tree-node__description">Choose a destination from all available folders.</p>
+                    <p className="directoryTreeDescription">Choose a destination from all available folders.</p>
                     <label htmlFor={`move-destination-${nodeId}`}>Destination folder</label>
                     <AllNodeData id={`move-destination-${nodeId}`} folders={folders} value={destinationId} onChange={setDestinationId} />
                     {folders.length === 0 && <p>No folders are available.</p>}
-                    {error && <p className="tree-node__error" role="alert">{error}</p>}
-                    <div className="tree-node__form-actions">
-                        <CustomButton type="button" className="tree-node__cancel" onClick={() => setIsOpen(false)}>Cancel</CustomButton>
+                    {error && <p className="directoryTreeError" role="alert">{error}</p>}
+                    <div className="directoryTreeFormActions">
+                        <CustomButton type="button" className="directoryTreeCancel" onClick={() => setIsOpen(false)}>Cancel</CustomButton>
                         <CustomButton type="submit" disabled={!destinationId}>Move</CustomButton>
                     </div>
                 </form>
@@ -59,3 +59,5 @@ function MoveDirectory({ nodeId, currentName }) {
 }
 
 export { MoveDirectory };
+
+

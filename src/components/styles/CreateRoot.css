@@ -1,32 +1,32 @@
-.rootChild {
+.createRootForm {
     display: grid;
     gap: 12px;
     min-width: min(360px, 75vw);
 }
 
-.rootChild h2,
-.rootChild p {
+.createRootForm h2,
+.createRootForm p {
     margin: 0;
 }
 
-.rootChild h2 {
+.createRootForm h2 {
     color: #0f172a;
     font-size: 21px;
 }
 
-.rootChild p {
+.createRootForm p {
     color: #64748b;
     line-height: 1.5;
 }
 
-.rootChild label {
+.createRootForm label {
     margin-bottom: -7px;
     color: #334155;
     font-size: 13px;
     font-weight: 600;
 }
 
-.rootChild input {
+.createRootForm input {
     box-sizing: border-box;
     width: 100%;
     min-height: 40px;
@@ -36,24 +36,25 @@
     font: inherit;
 }
 
-.rootChild [role="alert"] {
+.createRootForm [role="alert"] {
     color: #b91c1c;
     font-size: 13px;
 }
 
-.rootChild__actions {
+.createRootForm-actions {
     display: flex;
     justify-content: space-between;
     gap: 12px;
     margin-top: 8px;
 }
 
-.rootChild__cancel {
+.createRootForm-cancel {
     border: 1px solid #cbd5e1;
     background: #fff;
     color: #334155;
 }
 
-.rootChild__cancel:hover:not(:disabled) {
+.createRootForm-cancel:hover:not(:disabled) {
     background: #f1f5f9;
 }
+

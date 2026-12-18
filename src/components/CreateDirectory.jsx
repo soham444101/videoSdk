@@ -36,7 +36,7 @@ function CreateDirectory({ parentId, parentName }) {
         <>
             <button type="button" onClick={() => { setError(""); setIsOpen(true); }}>Create</button>
             <Modal onClose={() => setIsOpen(false)} isOpen={isOpen} showCancel={false}>
-                <form className="tree-node__form" onSubmit={createDirectory}>
+                <form className="directoryTreeForm" onSubmit={createDirectory}>
                     <h2>Create in {parentName}</h2>
                     <label htmlFor={`item-name-${parentId}`}>Name</label>
                     <CustomInput
@@ -50,9 +50,9 @@ function CreateDirectory({ parentId, parentName }) {
                         <option value="folder">Folder</option>
                         <option value="file">File</option>
                     </select>
-                    {error && <p className="tree-node__error" role="alert">{error}</p>}
-                    <div className="tree-node__form-actions">
-                        <CustomButton type="button" className="tree-node__cancel" onClick={() => setIsOpen(false)}>Cancel</CustomButton>
+                    {error && <p className="directoryTreeError" role="alert">{error}</p>}
+                    <div className="directoryTreeFormActions">
+                        <CustomButton type="button" className="directoryTreeCancel" onClick={() => setIsOpen(false)}>Cancel</CustomButton>
                         <CustomButton type="submit" disabled={!value.trim()}>Create</CustomButton>
                     </div>
                 </form>
@@ -62,3 +62,5 @@ function CreateDirectory({ parentId, parentName }) {
 }
 
 export { CreateDirectory };
+
+

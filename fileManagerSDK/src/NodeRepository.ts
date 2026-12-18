@@ -1,4 +1,4 @@
-import { childNodes, Node } from "../types";
+import { HistoryStack, Node, Operations, UndoRedoStates } from "../types";
 import { smallAToZ } from "../utils/constant";
 import { CustomStatusCode, StatusCode } from "../utils/enums";
 import { ErrorResponse } from "../utils/response/ErrorResponse";
@@ -12,9 +12,59 @@ export class NodeRepository {
     readonly mapOfIdOfFolders: Map<string, string> = new Map();
     public rootNodeId: null | string = null;
     #config: Config | null = null;
+    #undoStack: HistoryStack[] = []
+    #reduStack: HistoryStack[] = []
+    #undoRedoStates: UndoRedoStates = Object.freeze({ canUndo: false, canRedo: false });
 
     constructor(config: Config) {
         this.#config = config;
+    }
+    public getUndoRedoStates = () => this.#undoRedoStates;
+    public undo() {
+        const event = this.#undoStack.pop();
+        if (!event) return new ErrorResponse("Nothing to undo.", StatusCode.BAD_REQUEST, CustomStatusCode.HISTORY_EMPTY);
+        this.#applyEvent(event, "before");
+        this.#reduStack.push(event);
+        this.#updateUndoRedoStates();
+        return new SuccessResponse([], `Undid ${event.event.toLowerCase().replace(/_/g, " ")}.`, StatusCode.OK);
+    }
+    public redo() {
+        const event = this.#reduStack.pop();
+        if (!event) return new ErrorResponse("Nothing to redo.", StatusCode.BAD_REQUEST, CustomStatusCode.HISTORY_EMPTY);
+        this.#applyEvent(event, "after");
+        this.#undoStack.push(event);
+        this.#updateUndoRedoStates();
+        return new SuccessResponse([], `Redid ${event.event.toLowerCase().replace(/_/g, " ")}.`, StatusCode.OK);
+    }
+    #recordHistory(event: HistoryStack) {
+        this.#undoStack.push(Object.freeze({
+            ...event,
+            changes: Object.freeze(event.changes.map((change) => Object.freeze({ ...change }))),
+            ...(event.rootChange ? { rootChange: Object.freeze({ ...event.rootChange }) } : {}),
+        }));
+        this.#reduStack = [];
+        this.#updateUndoRedoStates();
+    }
+    #updateUndoRedoStates() {
+        this.#undoRedoStates = Object.freeze({
+            canUndo: this.#undoStack.length > 0,
+            canRedo: this.#reduStack.length > 0,
+        });
+    }
+    #applyEvent(event: HistoryStack, direction: "before" | "after") {
+        for (const change of event.changes) {
+            const node = change[direction];
+            if (node === null) this.mapIdToNode.delete(change.id);
+            else this.mapIdToNode.set(change.id, node);
+        }
+        if (event.rootChange) this.rootNodeId = event.rootChange[direction];
+        this.#refreshFolderNames();
+    }
+    #refreshFolderNames() {
+        this.mapOfIdOfFolders.clear();
+        for (const [id, node] of this.mapIdToNode) {
+            if (node.type === "folder") this.mapOfIdOfFolders.set(id, node.name);
+        }
     }
     #creteNewId(): string {
         if (this.#config?.idCreateType === "cryptoId") {
@@ -41,100 +91,128 @@ export class NodeRepository {
     }
 
     public create(name: string, type: DirectoryType, parentId: string) {
-        console.info(`[${UNIQUE_FILE_NAME}] [create] parameters`, { name, type, parentId });
-
+        // console.info(`[${UNIQUE_FILE_NAME}] [create] parameters`, { name, type, parentId });
         if (parentId === "root") {
             if (this.rootNodeId) {
                 return new ErrorResponse("RootDirectory already exit: Currently we only support one root directory", StatusCode.CONFLICT, CustomStatusCode.ROOT_ALREADY_EXISTS);
             }
-            // id creation 
-            // from a default node
-            // add that node to map
-            // response return
             if (type != "folder") {
                 return new ErrorResponse(`Root Directory we only create Folder not ${type}`, StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_NODE_TYPE);
             }
-            const { id, node } = this.#createAndSetNode(name, type, "");
-            console.info(`[${UNIQUE_FILE_NAME}] [create]  after creat node`, this.mapIdToNode?.get(id));
-            this.rootNodeId = id;
-            if (node?.type === "folder") {
-                this.mapOfIdOfFolders?.set(node?.id,
-                    node?.name
-                );
-            }
-            return new SuccessResponse(
-                this.mapIdToNode?.get(id),
-                `SuccessFuly created ${type}`,
-                StatusCode.CREATED
-            )
+            const node = this.#createNode(name, type, "");
+            const previousRootId = this.rootNodeId;
+            const historyEvent: HistoryStack = {
+                event: "CREATE_ROOT",
+                changes: [{ id: node.id, before: null, after: node }],
+                rootChange: { before: previousRootId, after: node.id },
+            };
+            this.mapIdToNode.set(node.id, node);
+            this.rootNodeId = node.id;
+            this.mapOfIdOfFolders.set(node.id, node.name);
+            this.#recordHistory(historyEvent);
+            return new SuccessResponse(node, `Successfully created ${type}`, StatusCode.CREATED);
         }
 
-        if (!this.mapIdToNode?.has(parentId)) {
+        const parent = this.mapIdToNode.get(parentId);
+        if (!parent) {
             return new ErrorResponse("Parent ID not found", StatusCode.NOT_FOUND, CustomStatusCode.NODE_NOT_FOUND)
         }
-        const { id, node } = this.#createAndSetNode(name, type, parentId);
-        // this.mapIdToNode.set(id, node);
-        console.info(`[${UNIQUE_FILE_NAME}] [create]  after creat node`, this.mapIdToNode.get(id));
-        if (node?.type === "folder") {
-            this.mapOfIdOfFolders?.set(node?.id,
-                node?.name
-            );
-        }
-        return new SuccessResponse(
-            this.mapIdToNode?.get(id),
-            `SuccessFuly created ${type}`,
-            StatusCode.CREATED
-        )
-
+        const node = this.#createNode(name, type, parentId);
+        const updatedParent: Node = Object.freeze({
+            ...parent,
+            childNodes: Object.freeze([
+                ...parent.childNodes,
+                Object.freeze({ id: node.id, sortOrder: parent.maxSortNo + 1 }),
+            ]),
+            maxSortNo: parent.maxSortNo + 1,
+        });
+        const historyEvent: HistoryStack = {
+            event: "CREATE",
+            changes: [
+                { id: parentId, before: parent, after: updatedParent },
+                { id: node.id, before: null, after: node },
+            ],
+        };
+        this.mapIdToNode.set(parentId, updatedParent);
+        this.mapIdToNode.set(node.id, node);
+        if (type === "folder") this.mapOfIdOfFolders.set(node.id, node.name);
+        this.#recordHistory(historyEvent);
+        return new SuccessResponse(node, `Successfully created ${type}`, StatusCode.CREATED);
     }
-    #createAndSetNode(name: string, type: DirectoryType, parentId: string) {
+    #createNode(name: string, type: DirectoryType, parentId: string) {
         const id = this.#creteNewId();
-        const node: Node = Object.freeze({
-            id: id,
+        return Object.freeze({
+            id,
             name: name,
             type: type,
             parentNodeId: parentId,
             maxSortNo: 0,
-            childNodes: [],
-        })
-        if (!parentId) {
-            this.mapIdToNode?.set(id, node);
-            return { id, node };
-        }
-        const parentNode = this.mapIdToNode?.get(parentId);
-        // parentNode check we did 
-        if (parentNode) {
-            this.mapIdToNode?.set(parentId, Object.freeze({
-                ...parentNode,
-                childNodes: [
-                    ...parentNode.childNodes,
-                    Object.freeze({
-                        id,
-                        sortOrder: parentNode.maxSortNo + 1,
-                    }),
-                ],
-                maxSortNo: parentNode.maxSortNo + 1,
-            }));
-        }
-
-        this.mapIdToNode?.set(id, node);
-        return { id, node };
+            childNodes: Object.freeze([]),
+        }) as Node;
     }
     public reName(id: string, name: string) {
-        const node = this.mapIdToNode?.get(id)
+        const node = this.mapIdToNode.get(id)
         if (!node) {
             return new ErrorResponse("ID not found", StatusCode.NOT_FOUND, CustomStatusCode.NODE_NOT_FOUND)
         }
-        this.mapIdToNode?.set(id, Object.freeze({
+        if (node.name === name) {
+            return new SuccessResponse([], `Name is already ${name}.`, StatusCode.OK);
+        }
+        const updatedNode: Node = Object.freeze({
             ...node,
             name: name
-        }))
-        if (node?.type === "folder") {
-            this.mapOfIdOfFolders?.set(node?.id,
-                name
-            );
-        }
+        });
+        const historyEvent: HistoryStack = { event: "RENAME", changes: [{ id, before: node, after: updatedNode }] };
+        this.mapIdToNode.set(id, updatedNode);
+        if (node.type === "folder") this.mapOfIdOfFolders.set(node.id, name);
+        this.#recordHistory(historyEvent);
         return new SuccessResponse([], `Successfuly rename to ${name}`, StatusCode.OK)
+    }
+
+    public deleteDirectory(id: string) {
+        const node = this.mapIdToNode.get(id);
+        if (!node) {
+            return new ErrorResponse("ID not found", StatusCode.NOT_FOUND, CustomStatusCode.NODE_NOT_FOUND);
+        }
+        if (node.id === this.rootNodeId) {
+            return new ErrorResponse("The root folder cannot be deleted.", StatusCode.FORBIDDEN, CustomStatusCode.ROOT_MOVE_FORBIDDEN);
+        }
+
+        const parent = this.mapIdToNode.get(node.parentNodeId);
+        if (!parent) {
+            return new ErrorResponse("Parent folder not found", StatusCode.NOT_FOUND, CustomStatusCode.NODE_NOT_FOUND);
+        }
+
+        const subtree: Node[] = [];
+        const collectSubtree = (current: Node) => {
+            for (const child of current.childNodes) {
+                const childNode = this.mapIdToNode.get(child.id);
+                if (childNode) collectSubtree(childNode);
+            }
+            subtree.push(current);
+        };
+        collectSubtree(node);
+
+        const updatedParent: Node = Object.freeze({
+            ...parent,
+            childNodes: Object.freeze(parent.childNodes.filter((child) => child.id !== id)),
+        });
+        const changes = [
+            { id: parent.id, before: parent, after: updatedParent },
+            ...subtree.map((child) => ({ id: child.id, before: child, after: null })),
+        ];
+        const historyEvent: HistoryStack = {
+            event: node.type === "file" ? "DELETE_FILE" : "DELETE_FOLDER",
+            changes,
+        };
+
+        this.mapIdToNode.set(parent.id, updatedParent);
+        for (const child of subtree) {
+            this.mapIdToNode.delete(child.id);
+            this.mapOfIdOfFolders.delete(child.id);
+        }
+        this.#recordHistory(historyEvent);
+        return new SuccessResponse([], `Deleted ${node.name}.`, StatusCode.OK);
     }
 
     public moveDirectory(changId: string, changeToId: string) {
@@ -173,7 +251,7 @@ export class NodeRepository {
         if (!tempParent) {
             return new ErrorResponse(`ParentId field missing in ${changNode?.name}`, StatusCode.BAD_REQUEST, CustomStatusCode.INVALID_PARENT)
         }
-        this.mapIdToNode?.set(changeToId, Object.freeze({
+        const updatedDestination: Node = Object.freeze({
             ...changeToNode,
             childNodes: Object.freeze([
                 ...changeToNode.childNodes,
@@ -183,15 +261,27 @@ export class NodeRepository {
                 })
             ]),
             maxSortNo: changeToNode.maxSortNo + 1
-        }))
-        this.mapIdToNode?.set(changNode?.parentNodeId, Object.freeze({
+        });
+        const updatedSource: Node = Object.freeze({
             ...tempParent,
-            childNodes: tempParent.childNodes.filter(({ id }, index) => id != changId)
-        }))
-        this.mapIdToNode?.set(changId, Object.freeze({
+            childNodes: Object.freeze(tempParent.childNodes.filter(({ id }) => id !== changId)),
+        });
+        const updatedNode: Node = Object.freeze({
             ...changNode,
             parentNodeId: changeToId,
-        }))
+        });
+        const historyEvent: HistoryStack = {
+            event: "MOVE",
+            changes: [
+                { id: changId, before: changNode, after: updatedNode },
+                { id: tempParent.id, before: tempParent, after: updatedSource },
+                { id: changeToNode.id, before: changeToNode, after: updatedDestination },
+            ],
+        };
+        this.mapIdToNode.set(changeToId, updatedDestination);
+        this.mapIdToNode.set(tempParent.id, updatedSource);
+        this.mapIdToNode.set(changId, updatedNode);
+        this.#recordHistory(historyEvent);
         return new SuccessResponse([], `Move happen succefully`, StatusCode.OK);
     }
     #valideMoveDirectory(changId: string, changeToId: string) {
@@ -218,6 +308,16 @@ export class NodeRepository {
         //  Need tovalidate that name based
         return { success: true };
     }
+    // #wrapperUndoRedo(event: Operations) {
+
+    //     switch (event) {
+    //         case "CREATE":
+
+
+
+    //     }
+
+    // }
 
 
 }

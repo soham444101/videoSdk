@@ -193,7 +193,24 @@ Remain:
 
 1. Delete Implmentation
  When user click on delete expose to sdk manger function
- When user 
+ Validate ids
+ call node function delete 
+ nodeFunction delete we have 
+ 1. check this id exit
+ 2. if file delete simply
+ 3. if folder type then we delete all folder from map that node to bottom
+
+1. undo/redo 
+  1. wrapper we created their we share the event(create , delete , rename, move)
+  2. We have the undo redo stack.
+  3. create event
+  ```js
+  {
+    before:[]
+    after:[]
+  }
+  ```
+  
 
 Issues:
 No same name file folder in one okay.

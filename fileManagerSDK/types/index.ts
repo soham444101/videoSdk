@@ -33,6 +33,25 @@ type SuccessResponse<T> = {
 };
 type idFormat = "cryptoId" | "date"
 type SDKResult<T> = SuccessResponse<T> | ErrorResponse;
+type Operations = "CREATE_ROOT" | "CREATE" | "MOVE" | "DELETE_FILE" | "DELETE_FOLDER" | "RENAME";
+type OneHistoryObj = {
+    readonly id: string;
+    readonly before: Node | null;
+    readonly after: Node | null;
+}
+type HistoryStack = {
+    readonly event: Operations;
+    readonly changes: readonly OneHistoryObj[];
+    readonly rootChange?: {
+        readonly before: string | null;
+        readonly after: string | null;
+    };
+}
+type UndoRedoStates = {
+    readonly canUndo: boolean;
+    readonly canRedo: boolean;
+}
+
 export {
     Node,
     SDKResult,
@@ -41,5 +60,9 @@ export {
     SuccessData,
     ErrorResponseData,
     idFormat,
-    childNodes
+    childNodes,
+    Operations,
+    HistoryStack,
+    OneHistoryObj,
+    UndoRedoStates
 }
