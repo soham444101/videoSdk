@@ -20,7 +20,7 @@ export const WrapperContextProvider = ({ children }) => {
 
 export function useWrapperData() {
     const wrapperData = useContext(WrapperContext);
-    console.log("W", wrapperData)
+    // console.log("W", wrapperData)
     if (!wrapperData) {
         throw new Error('useWrapperData() must be used within a <WrapperContext>');
     }

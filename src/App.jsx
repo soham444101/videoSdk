@@ -30,7 +30,7 @@ function App() {
   //     // console.log("Is move succ", manager.getAllNodes())
   //   }
   // }, [])
-  console.log("rootId", rootId)
+  // console.log("rootId", rootId)
   // if (rootId) {
     //     let child = manager.create("file01", "file", root?.data?.data?.id);
     //     console.log("child", child)

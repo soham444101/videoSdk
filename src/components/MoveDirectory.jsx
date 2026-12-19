@@ -28,7 +28,7 @@ function MoveDirectory({ nodeId, currentName }) {
             return;
         }
         const result = manager.moveDirectory(nodeId, destinationId);
-        console.log("result", result);
+        // console.log("result", result);
         if (!result?.success) {
             setError(result?.data?.message || "Could not move this item.");
             return;

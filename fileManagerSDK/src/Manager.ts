@@ -179,7 +179,6 @@ function CreateManager() {
     if (!Manager.instanceCreated) {
         Manager.instance = new Manager();
         Manager.instanceCreated = true;
-        // return ;
     }
     return Manager.instance;
 }

@@ -6,7 +6,7 @@ function Modal({ isOpen, onClose, children, showCancel = true }) {
 
     useEffect(() => {
         const dialogState = dialogRef.current;
-        console.log("Modal called", { dialogState,isOpen })
+        // console.log("Modal called", { dialogState,isOpen })
         if (isOpen && !dialogState.open) {
             dialogState.showModal();
         } else if (!isOpen && dialogState.open) {
